@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\OrderController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -50,4 +51,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/cart/{id}', [CartController::class, 'update']); // Update item quantity
     Route::delete('/cart/clear', [CartController::class, 'clear']); // Clear full cart (Put this BEFORE route parameters)
     Route::delete('/cart/{id}', [CartController::class, 'destroy']); // Delete specific item
+    // Protected Order mutations
+    Route::post('/orders', [OrderController::class, 'store']);       // Place Order
+    Route::get('/orders', [OrderController::class, 'index']);        // Order History
+    Route::get('/orders/{id}', [OrderController::class, 'show']);    // Order Details
+    Route::put('/orders/{id}/cancel', [OrderController::class, 'cancel']); // Cancel Order
 });
