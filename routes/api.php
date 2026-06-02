@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\CartController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -35,13 +36,18 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+    //Logout
     Route::post('/logout', [AuthController::class, 'logout']);
-
     // Protected product mutations
     Route::post('/products', [ProductController::class, 'store']);
     Route::match(['put', 'patch'], '/products/{product}', [ProductController::class, 'update']);
     Route::delete('/products/{product}', [ProductController::class, 'destroy']);
-
     // Protected category mutations
     Route::post('/categories', [CategoryController::class, 'store']);
+    // Protected cart mutations
+    Route::get('/cart', [CartController::class, 'index']);       // Get entire cart
+    Route::post('/cart', [CartController::class, 'store']);      // Add item to cart
+    Route::put('/cart/{id}', [CartController::class, 'update']); // Update item quantity
+    Route::delete('/cart/clear', [CartController::class, 'clear']); // Clear full cart (Put this BEFORE route parameters)
+    Route::delete('/cart/{id}', [CartController::class, 'destroy']); // Delete specific item
 });
