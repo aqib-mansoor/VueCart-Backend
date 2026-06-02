@@ -6,6 +6,7 @@
         "build": "vite build"
     },
     "devDependencies": {
+        "@types/node": "^25.9.1",
         "axios": "^1.6.4",
         "laravel-vite-plugin": "^1.0.0",
         "prisma": "^7.8.0",
