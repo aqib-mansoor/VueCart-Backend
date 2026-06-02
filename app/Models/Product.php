@@ -19,6 +19,7 @@ class Product extends Model
         'description',
         'price',
         'stock',
+        'category_id',
     ];
 
     /**
@@ -29,5 +30,14 @@ class Product extends Model
     protected $casts = [
         'price' => 'decimal:2',
         'stock' => 'integer',
+        'category_id' => 'integer',
     ];
+
+    /**
+     * Get the category that owns the product.
+     */
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

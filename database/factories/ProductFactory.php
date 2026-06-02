@@ -21,6 +21,7 @@ class ProductFactory extends Factory
             'description' => $this->faker->sentence(),
             'price' => $this->faker->randomFloat(2, 5, 1000),
             'stock' => $this->faker->numberBetween(0, 100),
+            'category_id' => \App\Models\Category::factory(),
         ];
     }
 }
