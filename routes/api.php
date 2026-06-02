@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 
 // Public authentication routes
 Route::post('/register', [AuthController::class, 'register']);
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->name('login');
 
 // Public product routes
 Route::get('/products', [ProductController::class, 'index']);
@@ -34,6 +34,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Protected product mutations
     Route::post('/products', [ProductController::class, 'store']);
-    Route::put('/products/{product}', [ProductController::class, 'update']);
+    Route::match(['put', 'patch'], '/products/{product}', [ProductController::class, 'update']);
     Route::delete('/products/{product}', [ProductController::class, 'destroy']);
 });
