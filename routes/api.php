@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\ReviewController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -29,6 +30,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/search', [ProductController::class, 'search']);
 Route::get('/products/{product}', [ProductController::class, 'show']);
+Route::get('/products/{product_id}/reviews', [ReviewController::class, 'index']);
 
 // Public category routes
 Route::get('/categories', [CategoryController::class, 'index']);
@@ -39,20 +41,24 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
+    
     //Logout
     Route::post('/logout', [AuthController::class, 'logout']);
     // Protected product mutations
     Route::post('/products', [ProductController::class, 'store']);
     Route::match(['put', 'patch'], '/products/{product}', [ProductController::class, 'update']);
     Route::delete('/products/{product}', [ProductController::class, 'destroy']);
+
     // Protected category mutations
     Route::post('/categories', [CategoryController::class, 'store']);
+
     // Protected cart mutations
     Route::get('/cart', [CartController::class, 'index']);       // Get entire cart
     Route::post('/cart', [CartController::class, 'store']);      // Add item to cart
     Route::put('/cart/{id}', [CartController::class, 'update']); // Update item quantity
     Route::delete('/cart/clear', [CartController::class, 'clear']); // Clear full cart (Put this BEFORE route parameters)
     Route::delete('/cart/{id}', [CartController::class, 'destroy']); // Delete specific item
+
     // Protected Order mutations
     Route::post('/orders', [OrderController::class, 'store']);       // Place Order
     Route::get('/orders', [OrderController::class, 'index']);        // Order History
@@ -66,4 +72,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Protected Address mutations
     Route::get('/addresses', [AddressController::class, 'index']);
     Route::post('/addresses', [AddressController::class, 'store']);
+
+    // Protected Review mutations
+    Route::post('/products/{product_id}/reviews', [ReviewController::class, 'store']);
+    Route::delete('/reviews/{id}', [ReviewController::class, 'destroy']);
 });
