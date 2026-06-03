@@ -29,11 +29,7 @@ class ReviewController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return response()->json([
-            'error' => false,
-            'message' => 'showing product reviews',
-            'records' => $reviews
-        ], 200);
+        return $this->sendResponse($reviews, 'showing product reviews');
     }
 
     /**

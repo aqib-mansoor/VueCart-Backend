@@ -14,11 +14,7 @@ class ProfileController extends Controller
      */
     public function show(Request $request)
     {
-        return response()->json([
-            'error' => false,
-            'message' => 'showing profile details',
-            'records' => $request->user(),
-        ], 200);
+        return $this->sendResponse($request->user(), 'showing profile details');
     }
 
     /**

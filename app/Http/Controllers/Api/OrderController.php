@@ -108,11 +108,7 @@ class OrderController extends Controller
                        ->orderBy('created_at', 'desc')
                        ->get();
 
-        return response()->json([
-            'error' => false,
-            'message' => 'showing all orders',
-            'records' => $orders
-        ], 200);
+        return $this->sendResponse($orders, 'showing all orders');
     }
 
     // 3. GET /api/orders/{id} (Order Details)
@@ -127,11 +123,7 @@ class OrderController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Order record not found'], 404);
         }
 
-        return response()->json([
-            'error' => false,
-            'message' => 'showing order details',
-            'records' => $order
-        ], 200);
+        return $this->sendResponse($order, 'showing order details');
     }
 
     // 4. PUT /api/orders/{id}/cancel (Cancel Order)

@@ -15,11 +15,7 @@ class ProductController extends Controller
     public function index()
     {
         $products = Product::latest()->paginate(15);
-        return response()->json([
-            'error' => false,
-            'message' => 'showing all products',
-            'records' => $products
-        ], 200);
+        return $this->sendResponse($products, 'showing all products');
     }
 
     /**
@@ -55,11 +51,7 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        return response()->json([
-            'error' => false,
-            'message' => 'showing product details',
-            'records' => $product
-        ], 200);
+        return $this->sendResponse($product, 'showing product details');
     }
 
     /**
@@ -120,11 +112,6 @@ class ProductController extends Controller
             ->orWhere('description', 'LIKE', '%' . $query . '%')
             ->get();
 
-        return response()->json([
-            'error' => false,
-            'message' => 'showing search results',
-            'query' => $query,
-            'records' => $products
-        ], 200);
+        return $this->sendResponse($products, 'showing search results');
     }
 }

@@ -23,11 +23,7 @@ class FavoriteController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return response()->json([
-            'error' => false,
-            'message' => 'showing all favorites',
-            'records' => $favorites
-        ], 200);
+        return $this->sendResponse($favorites, 'showing all favorites');
     }
 
     /**
