@@ -103,7 +103,8 @@ class OrderController extends Controller
     // 2. GET /api/orders (Order History)
     public function index(Request $request)
     {
-        $orders = Order::where('user_id', $request->user()->id)
+        $orders = Order::with('items.product')
+                       ->where('user_id', $request->user()->id)
                        ->orderBy('created_at', 'desc')
                        ->get();
 
