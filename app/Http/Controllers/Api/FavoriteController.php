@@ -24,8 +24,9 @@ class FavoriteController extends Controller
             ->get();
 
         return response()->json([
-            'status' => 'success',
-            'favorites' => $favorites
+            'error' => false,
+            'message' => 'showing all favorites',
+            'records' => $favorites
         ], 200);
     }
 

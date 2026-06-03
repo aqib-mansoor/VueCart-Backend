@@ -17,8 +17,9 @@ class AddressController extends Controller
         $addresses = $request->user()->addresses()->orderBy('created_at', 'desc')->get();
 
         return response()->json([
-            'status' => 'success',
-            'addresses' => $addresses
+            'error' => false,
+            'message' => 'showing all addresses',
+            'records' => $addresses
         ], 200);
     }
 

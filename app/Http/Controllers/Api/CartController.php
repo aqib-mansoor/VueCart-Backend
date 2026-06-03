@@ -35,11 +35,14 @@ class CartController extends Controller
         }
 
         return response()->json([
-            'status' => 'success',
-            'cart'   => $formattedItems,
-            'meta'   => [
-                'total_items' => $cartItems->sum('quantity'),
-                'grand_total' => $cartTotal,
+            'error' => false,
+            'message' => 'showing all cart items',
+            'records' => [
+                'cart'   => $formattedItems,
+                'meta'   => [
+                    'total_items' => $cartItems->sum('quantity'),
+                    'grand_total' => $cartTotal,
+                ]
             ]
         ], 200);
     }

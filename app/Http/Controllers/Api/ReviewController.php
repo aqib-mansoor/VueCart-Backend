@@ -30,8 +30,9 @@ class ReviewController extends Controller
             ->get();
 
         return response()->json([
-            'status' => 'success',
-            'reviews' => $reviews
+            'error' => false,
+            'message' => 'showing product reviews',
+            'records' => $reviews
         ], 200);
     }
 

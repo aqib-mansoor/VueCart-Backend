@@ -15,7 +15,11 @@ class ProductController extends Controller
     public function index()
     {
         $products = Product::latest()->paginate(15);
-        return response()->json($products);
+        return response()->json([
+            'error' => false,
+            'message' => 'showing all products',
+            'records' => $products
+        ], 200);
     }
 
     /**
@@ -51,7 +55,11 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
-        return response()->json($product);
+        return response()->json([
+            'error' => false,
+            'message' => 'showing product details',
+            'records' => $product
+        ], 200);
     }
 
     /**
@@ -113,9 +121,10 @@ class ProductController extends Controller
             ->get();
 
         return response()->json([
-            'message' => 'Search results retrieved successfully',
+            'error' => false,
+            'message' => 'showing search results',
             'query' => $query,
-            'data' => $products
-        ]);
+            'records' => $products
+        ], 200);
     }
 }

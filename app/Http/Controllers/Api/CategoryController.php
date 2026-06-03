@@ -15,7 +15,7 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::latest()->get();
-        return response()->json($categories);
+        return $this->sendResponse($categories, 'showing all categories');
     }
 
     /**
@@ -50,6 +50,6 @@ class CategoryController extends Controller
     {
         // Load products associated with this category
         $category->load('products');
-        return response()->json($category);
+        return $this->sendResponse($category, 'showing category details');
     }
 }

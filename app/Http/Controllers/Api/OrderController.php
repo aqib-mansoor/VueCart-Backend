@@ -109,8 +109,9 @@ class OrderController extends Controller
                        ->get();
 
         return response()->json([
-            'status' => 'success',
-            'orders' => $orders
+            'error' => false,
+            'message' => 'showing all orders',
+            'records' => $orders
         ], 200);
     }
 
@@ -127,8 +128,9 @@ class OrderController extends Controller
         }
 
         return response()->json([
-            'status' => 'success',
-            'order'  => $order
+            'error' => false,
+            'message' => 'showing order details',
+            'records' => $order
         ], 200);
     }
 
