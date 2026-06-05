@@ -5,16 +5,76 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class ProductController extends Controller
 {
     /**
+     * Append real review stats and sold count to a product collection or paginator.
+     * Runs two efficient aggregate queries instead of N+1.
+     */
+    private function appendStats($products)
+    {
+        // Collect all product IDs in this batch
+        $isCollection = $products instanceof \Illuminate\Database\Eloquent\Collection;
+        $isSingle     = $products instanceof Product;
+
+        $ids = $isSingle
+            ? [$products->id]
+            : ($isCollection ? $products->pluck('id')->all() : $products->pluck('id')->all());
+
+        if (empty($ids)) return $products;
+
+        // Aggregate review stats per product in one query
+        $reviewStats = DB::table('reviews')
+            ->whereIn('product_id', $ids)
+            ->select(
+                'product_id',
+                DB::raw('COUNT(*) as reviews_count'),
+                DB::raw('ROUND(AVG(rating), 1) as avg_rating')
+            )
+            ->groupBy('product_id')
+            ->get()
+            ->keyBy('product_id');
+
+        // Aggregate sold quantities per product in one query
+        $soldStats = DB::table('order_items')
+            ->whereIn('product_id', $ids)
+            ->select('product_id', DB::raw('SUM(quantity) as sold_count'))
+            ->groupBy('product_id')
+            ->get()
+            ->keyBy('product_id');
+
+        $applyStats = function ($product) use ($reviewStats, $soldStats) {
+            $rs = $reviewStats->get($product->id);
+            $ss = $soldStats->get($product->id);
+            $product->reviews_count = $rs ? (int) $rs->reviews_count : 0;
+            $product->avg_rating    = $rs ? (float) $rs->avg_rating  : null;
+            $product->sold_count    = $ss ? (int) $ss->sold_count     : 0;
+            return $product;
+        };
+
+        if ($isSingle) {
+            return $applyStats($products);
+        }
+
+        if ($isCollection) {
+            return $products->each($applyStats);
+        }
+
+        // Paginator — mutate the underlying items collection
+        $products->getCollection()->each($applyStats);
+        return $products;
+    }
+
+    /**
      * Display a listing of the resource (paginated).
      */
     public function index()
     {
-        $products = Product::latest()->paginate(15);
+        $products = Product::with('category:id,name')->latest()->paginate(15);
+        $this->appendStats($products);
         return $this->sendResponse($products, 'showing all products');
     }
 
@@ -24,17 +84,17 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
+            'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'stock' => 'required|integer|min:0',
+            'price'       => 'required|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
             'category_id' => 'required|exists:categories,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation error',
-                'errors' => $validator->errors()
+                'errors'  => $validator->errors()
             ], 422);
         }
 
@@ -51,6 +111,8 @@ class ProductController extends Controller
      */
     public function show(Product $product)
     {
+        $product->load('category:id,name');
+        $this->appendStats($product);
         return $this->sendResponse($product, 'showing product details');
     }
 
@@ -60,17 +122,17 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $validator = Validator::make($request->all(), [
-            'name' => 'sometimes|required|string|max:255',
+            'name'        => 'sometimes|required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'sometimes|required|numeric|min:0',
-            'stock' => 'sometimes|required|integer|min:0',
+            'price'       => 'sometimes|required|numeric|min:0',
+            'stock'       => 'sometimes|required|integer|min:0',
             'category_id' => 'sometimes|required|exists:categories,id',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation error',
-                'errors' => $validator->errors()
+                'errors'  => $validator->errors()
             ], 422);
         }
 
@@ -104,13 +166,16 @@ class ProductController extends Controller
         if (trim($query) === '') {
             return response()->json([
                 'message' => 'Search query is required',
-                'data' => []
+                'data'    => []
             ], 400);
         }
 
-        $products = Product::where('name', 'LIKE', '%' . $query . '%')
+        $products = Product::with('category:id,name')
+            ->where('name', 'LIKE', '%' . $query . '%')
             ->orWhere('description', 'LIKE', '%' . $query . '%')
             ->get();
+
+        $this->appendStats($products);
 
         return $this->sendResponse($products, 'showing search results');
     }
