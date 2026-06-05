@@ -27,6 +27,7 @@ class ProfileController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'sometimes|required|string|max:255',
             'email' => 'sometimes|required|string|email|max:255|unique:users,email,' . $user->id,
+            'phone' => 'sometimes|nullable|string|max:20',
             'password' => 'sometimes|required|string|min:8',
         ]);
 
@@ -44,6 +45,10 @@ class ProfileController extends Controller
 
         if ($request->has('email')) {
             $user->email = $request->email;
+        }
+
+        if ($request->has('phone')) {
+            $user->phone = $request->phone;
         }
 
         if ($request->has('password')) {

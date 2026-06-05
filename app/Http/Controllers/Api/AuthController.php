@@ -19,6 +19,7 @@ class AuthController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
+            'phone' => 'nullable|string|max:20',
             'age' => 'required|integer|min:18|max:100',
             'password' => 'required|string|min:8',
         ]);
@@ -33,6 +34,8 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'phone' => $request->phone,
+            'age' => $request->age,
             'password' => Hash::make($request->password),
         ]);
 
