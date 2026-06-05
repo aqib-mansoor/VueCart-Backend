@@ -63,8 +63,8 @@ class ReviewController extends Controller
         }
 
         // Verify that the order item belongs to the authenticated user's order and matches the product
-        $orderItem = \App\Models\OrderItem::with('orders')->find($request->order_item_id);
-        if (!$orderItem || $orderItem->orders->user_id !== $user->id || (int)$orderItem->product_id !== (int)$productId) {
+        $orderItem = \App\Models\OrderItem::with('order')->find($request->order_item_id);
+        if (!$orderItem || !$orderItem->order || $orderItem->order->user_id !== $user->id || (int)$orderItem->product_id !== (int)$productId) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Invalid order item reference for this product review.'
