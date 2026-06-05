@@ -753,6 +753,52 @@ Cancel a pending order. Restores the product stock inventory levels.
 
 ---
 
+### Update Order Status (Admin)
+Update the status of an order. If the status is updated to `'delivered'`, the `payment_status` is automatically updated to `'paid'` (designed for Cash on Delivery).
+
+- **URL:** `/admin/orders/{order_id}/status`
+- **Method:** `PUT`
+- **Authentication Required:** Yes (Bearer Token)
+- **Path Parameters:**
+  - `order_id`: integer, required
+- **Request Body:**
+  ```json
+  {
+    "status": "delivered"
+  }
+  ```
+  - `status`: string, required, must be one of: `pending`, `processing`, `shipped`, `delivered`, `cancelled`
+
+- **Responses:**
+  - **Success (200 OK):**
+    ```json
+    {
+      "error": false,
+      "message": "Order status updated to delivered successfully.",
+      "records": {
+        "id": 5,
+        "user_id": 1,
+        "total_amount": "199.98",
+        "shipping_address": "123 Main St, Apt 4B, Springfield, OR 97477",
+        "status": "delivered",
+        "payment_status": "paid",
+        "created_at": "2026-06-03T10:53:39.000000Z",
+        "updated_at": "2026-06-05T12:28:00.000000Z",
+        "items": [
+          {
+            "id": 10,
+            "order_id": 5,
+            "product_id": 1,
+            "quantity": 2,
+            "price": "99.99"
+          }
+        ]
+      }
+    }
+    ```
+
+---
+
 ## 7. Address Endpoints
 
 ### List Addresses

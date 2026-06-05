@@ -48,21 +48,10 @@ class ReviewController extends Controller
 
         $user = $request->user();
 
-        // Check if user already reviewed this product
-        $existingReview = Review::where('user_id', $user->id)
-            ->where('product_id', $productId)
-            ->first();
-
-        if ($existingReview) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'You have already left a review for this product.'
-            ], 400);
-        }
-
         $validator = Validator::make($request->all(), [
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'nullable|string|max:1000',
+            'order_item_id' => 'required|integer|exists:order_items,id',
         ]);
 
         if ($validator->fails()) {
@@ -73,9 +62,29 @@ class ReviewController extends Controller
             ], 422);
         }
 
+        // Verify that the order item belongs to the authenticated user's order and matches the product
+        $orderItem = \App\Models\OrderItem::with('orders')->find($request->order_item_id);
+        if (!$orderItem || $orderItem->orders->user_id !== $user->id || (int)$orderItem->product_id !== (int)$productId) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Invalid order item reference for this product review.'
+            ], 400);
+        }
+
+        // Check if user already reviewed this specific order item purchase
+        $existingReview = Review::where('order_item_id', $request->order_item_id)->first();
+
+        if ($existingReview) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'You have already left a review for this purchase.'
+            ], 400);
+        }
+
         $review = Review::create([
             'user_id' => $user->id,
             'product_id' => $productId,
+            'order_item_id' => $request->order_item_id,
             'rating' => $request->rating,
             'comment' => $request->comment,
         ]);

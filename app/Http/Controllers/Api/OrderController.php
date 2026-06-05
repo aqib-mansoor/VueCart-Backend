@@ -103,10 +103,22 @@ class OrderController extends Controller
     // 2. GET /api/orders (Order History)
     public function index(Request $request)
     {
+        $user = $request->user();
+        $reviewedOrderItemIds = \App\Models\Review::where('user_id', $user->id)
+                                                 ->whereNotNull('order_item_id')
+                                                 ->pluck('order_item_id')
+                                                 ->toArray();
+
         $orders = Order::with('items.product')
-                       ->where('user_id', $request->user()->id)
+                       ->where('user_id', $user->id)
                        ->orderBy('created_at', 'desc')
                        ->get();
+
+        foreach ($orders as $order) {
+            foreach ($order->items as $item) {
+                $item->is_reviewed = in_array($item->id, $reviewedOrderItemIds);
+            }
+        }
 
         return $this->sendResponse($orders, 'showing all orders');
     }
@@ -114,13 +126,23 @@ class OrderController extends Controller
     // 3. GET /api/orders/{id} (Order Details)
     public function show(Request $request, $id)
     {
+        $user = $request->user();
+        $reviewedOrderItemIds = \App\Models\Review::where('user_id', $user->id)
+                                                 ->whereNotNull('order_item_id')
+                                                 ->pluck('order_item_id')
+                                                 ->toArray();
+
         $order = Order::with('items.product')
                       ->where('id', $id)
-                      ->where('user_id', $request->user()->id)
+                      ->where('user_id', $user->id)
                       ->first();
 
         if (!$order) {
             return response()->json(['status' => 'error', 'message' => 'Order record not found'], 404);
+        }
+
+        foreach ($order->items as $item) {
+            $item->is_reviewed = in_array($item->id, $reviewedOrderItemIds);
         }
 
         return $this->sendResponse($order, 'showing order details');
@@ -164,5 +186,34 @@ class OrderController extends Controller
             DB::rollBack();
             return response()->json(['status' => 'error', 'message' => 'Failed to process cancellation'], 500);
         }
+    }
+
+    /**
+     * Update order status (Admin side API).
+     * If status is updated to 'delivered', payment_status is also updated to 'paid'.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|string|in:pending,processing,shipped,delivered,cancelled',
+        ]);
+
+        $order = Order::find($id);
+
+        if (!$order) {
+            return $this->sendError('Order record not found', [], 404);
+        }
+
+        $status = $request->status;
+        $order->status = $status;
+
+        // If status is updated to delivered, set payment_status to paid
+        if ($status === 'delivered') {
+            $order->payment_status = 'paid';
+        }
+
+        $order->save();
+
+        return $this->sendResponse($order->load('items.product'), "Order status updated to {$status} successfully.");
     }
 }

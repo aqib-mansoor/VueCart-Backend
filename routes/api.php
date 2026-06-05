@@ -60,11 +60,14 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/cart/clear', [CartController::class, 'clear']); // Clear full cart (Put this BEFORE route parameters)
     Route::delete('/cart/{id}', [CartController::class, 'destroy']); // Delete specific item
 
-    // Protected Order mutations
+    // Customer Order mutations
     Route::post('/orders', [OrderController::class, 'store']);       // Place Order
     Route::get('/orders', [OrderController::class, 'index']);        // Order History
     Route::get('/orders/{id}', [OrderController::class, 'show']);    // Order Details
     Route::put('/orders/{id}/cancel', [OrderController::class, 'cancel']); // Cancel Order
+
+    // Admin Order mutations
+    Route::put('/admin/orders/{id}/status', [OrderController::class, 'updateStatus']); // Update Order Status (Admin)
 
     // Protected Profile mutations
     Route::get('/profile', [ProfileController::class, 'show']);
