@@ -15,6 +15,7 @@ class Review extends Model
         'order_item_id',
         'rating',
         'comment',
+        'is_anonymous',
     ];
 
     public function user()

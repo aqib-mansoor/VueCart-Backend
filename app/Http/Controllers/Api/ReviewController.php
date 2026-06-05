@@ -27,7 +27,14 @@ class ReviewController extends Controller
         $reviews = Review::with('user:id,name')
             ->where('product_id', $productId)
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($review) {
+                // Hide user info for anonymous reviews — privacy enforced server-side
+                if ($review->is_anonymous) {
+                    $review->setRelation('user', null);
+                }
+                return $review;
+            });
 
         return $this->sendResponse($reviews, 'showing product reviews');
     }
@@ -82,11 +89,12 @@ class ReviewController extends Controller
         }
 
         $review = Review::create([
-            'user_id' => $user->id,
-            'product_id' => $productId,
-            'order_item_id' => $request->order_item_id,
-            'rating' => $request->rating,
-            'comment' => $request->comment,
+            'user_id'      => $user->id,
+            'product_id'   => $productId,
+            'order_item_id'=> $request->order_item_id,
+            'rating'       => $request->rating,
+            'comment'      => $request->comment,
+            'is_anonymous' => (bool) $request->input('is_anonymous', false),
         ]);
 
         return response()->json([
