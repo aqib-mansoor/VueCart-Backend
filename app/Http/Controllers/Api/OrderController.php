@@ -184,7 +184,7 @@ class OrderController extends Controller
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['status' => 'error', 'message' => 'Failed to process cancellation'], 500);
+            return response()->json(['status' => 'error', 'message' => 'Failed to process cancellation: ' . $e->getMessage()], 500);
         }
     }
 
